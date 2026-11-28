@@ -1,12 +1,9 @@
-
-const liveStore = location.origin === 'https://thegreatpizzax.github.io' &&
-  ['/charlie-boutique-preview/', '/charlie-boutique-preview/index.html'].includes(location.pathname);
 const base=catalogue.origin;
-const measurementEnabled=liveStore;
+const cloudflareStore = location.origin === 'https://charlie-boutique-store.pages.dev' &&
+  ['/', '/index', '/index.html'].includes(location.pathname);
 const purchaseTermsEnabled=false;
-const measurement=measurementEnabled ? window.CharlieMeasurement?.mount(base+'/functions/v1/analytics-ingest') : undefined;
 const entry=window.CharlieStoreEntry.mount({
-  measurement, termsEnabled: purchaseTermsEnabled, termsVersion: 'v0.2.1-1',
+  termsEnabled: purchaseTermsEnabled, termsVersion: 'v0.2.1-1',
 });
 const $=id=>document.getElementById(id);
 let products=[],cats=[],promos=[],promoError=false,active='',selected=new Set();
@@ -36,7 +33,7 @@ function productCard(product) {
   const card=node('article',null,'product');
   const body=node('div',null,'pbody');
   card.dataset.productId=String(product.id);
-  if(measurement)card.dataset.analyticsProduct=String(product.id);
+
   body.append(node('small',product.brand || ''),node('h3',product.name));
   if(product.description){
     const details=node('details');
@@ -91,7 +88,7 @@ function render(){
   const box=$('products');
   box.replaceChildren(...visible.map(productCard));
   if(!visible.length)box.append(node('div','לא נמצאו מוצרים מתאימים','empty'));
-  measurement?.renderCards(box);
+
 }
 $('year').textContent=new Date().getFullYear();$('search').oninput=render;$('sort').onchange=render;
 // Shortcuts are visible on the welcome screen. Reuse that read on entry.
@@ -130,13 +127,13 @@ async function loadCatalog() {
 }
 
 const cart=new Map();
-function addCart(p,v){if(!v?.in_stock)return;const item=cart.get(v.id);if(item)item.qty++;else cart.set(v.id,{p,v,qty:1});drawCart();$('cartOpen').classList.remove('bump');requestAnimationFrame(()=>$('cartOpen').classList.add('bump'));openCart();measurement?.track('add_to_cart',String(p.id));}
-function drawCart(){const box=$('cartItems');box.replaceChildren();for(const [id,item] of cart){const {p,v,qty}=item;const row=node('div',null,'cart-row');row.append(node('strong',p.name),node('div',v.size+' · '+money(price(v))+' ליחידה'));const actions=node('div',null,'cart-actions');for(const [label,delta] of [['−',-1],['+',1]]){const b=node('button',label,'mini');b.onclick=()=>{item.qty+=delta;if(item.qty<=0)cart.delete(id);drawCart();if(delta>0)measurement?.track('add_to_cart',String(p.id));};actions.append(b);}actions.append(node('span','כמות: '+qty),node('strong',money(price(v)*qty)));const remove=node('button','הסרה','mini');remove.onclick=()=>{cart.delete(id);drawCart();};actions.append(remove);row.append(actions);box.append(row);}const t=totals();$('cartCount').textContent=t.count;$('cartOpen').setAttribute('aria-label','סל קניות ('+t.count+')');const delivery=$('deliveryStatus');delivery.hidden=!t.count;delivery.textContent=t.total>=25000?'הסל זכאי למשלוח חינם באשקלון.':'איסוף עצמי בתיאום מראש. משלוח חינם באשקלון מ־250 ₪ לאחר הנחות.';if(!t.count)box.append(node('p','הסל ריק'));$('cartTotal').replaceChildren(node('div','לפני הנחה: '+money(t.subtotal/100)),...t.applied.map(r=>node('div',r.name+': '+money(r.discount/100),'promo')), ...(promoError?[node('div','לא ניתן לאמת מבצעים כרגע. יש לאשר מחיר מול החנות.','notice')]:[]),node('strong','סה״כ: '+money(t.total/100)));$('checkout').disabled=!t.count;}
+function addCart(p,v){if(!v?.in_stock)return;const item=cart.get(v.id);if(item)item.qty++;else cart.set(v.id,{p,v,qty:1});drawCart();$('cartOpen').classList.remove('bump');requestAnimationFrame(()=>$('cartOpen').classList.add('bump'));openCart();}
+function drawCart(){const box=$('cartItems');box.replaceChildren();for(const [id,item] of cart){const {p,v,qty}=item;const row=node('div',null,'cart-row');row.append(node('strong',p.name),node('div',v.size+' · '+money(price(v))+' ליחידה'));const actions=node('div',null,'cart-actions');for(const [label,delta] of [['−',-1],['+',1]]){const b=node('button',label,'mini');b.onclick=()=>{item.qty+=delta;if(item.qty<=0)cart.delete(id);drawCart();};actions.append(b);}actions.append(node('span','כמות: '+qty),node('strong',money(price(v)*qty)));const remove=node('button','הסרה','mini');remove.onclick=()=>{cart.delete(id);drawCart();};actions.append(remove);row.append(actions);box.append(row);}const t=totals();$('cartCount').textContent=t.count;$('cartOpen').setAttribute('aria-label','סל קניות ('+t.count+')');const delivery=$('deliveryStatus');delivery.hidden=!t.count;delivery.textContent=t.total>=25000?'הסל זכאי למשלוח חינם באשקלון.':'איסוף עצמי בתיאום מראש. משלוח חינם באשקלון מ־250 ₪ לאחר הנחות.';if(!t.count)box.append(node('p','הסל ריק'));$('cartTotal').replaceChildren(node('div','לפני הנחה: '+money(t.subtotal/100)),...t.applied.map(r=>node('div',r.name+': '+money(r.discount/100),'promo')), ...(promoError?[node('div','לא ניתן לאמת מבצעים כרגע. יש לאשר מחיר מול החנות.','notice')]:[]),node('strong','סה״כ: '+money(t.total/100)));$('checkout').disabled=!t.count;}
 $('cartOpen').onclick=()=>{drawCart();openCart();};$('cartClose').onclick=()=>closeCart();$('cartOverlay').onclick=e=>{if(e.target===$('cartOverlay'))closeCart();};document.addEventListener('keydown',e=>{if(e.key==='Escape')closeCart();});
-$('checkout').onclick=()=>entry.checkout(()=>{const t=totals();if(!t.count)return;const lines=['שלום צ׳ארלי בוטיק!','אשמח לבצע הזמנה:',''];for(const {p,v,qty} of cart.values())lines.push(p.name+' | '+v.size+' × '+qty+' — '+money(price(v)*qty));lines.push('','לפני הנחה: '+money(t.subtotal/100),...t.applied.map(r=>r.name+': '+money(r.discount/100)),...(promoError?['לא ניתן לאמת מבצעים — נא לאשר מחיר מול החנות.']:[]),'סה״כ: '+money(t.total/100),'אשמח לאישור ההזמנה.');const orderUrl='https://wa.me/972546375055?text='+encodeURIComponent(lines.join('\n'));measurement?.track('whatsapp_click','cart');window.open(orderUrl,'_blank','noopener,noreferrer');});
+$('checkout').onclick=()=>entry.checkout(()=>{const t=totals();if(!t.count)return;const lines=['שלום צ׳ארלי בוטיק!','אשמח לבצע הזמנה:',''];for(const {p,v,qty} of cart.values())lines.push(p.name+' | '+v.size+' × '+qty+' — '+money(price(v)*qty));lines.push('','לפני הנחה: '+money(t.subtotal/100),...t.applied.map(r=>r.name+': '+money(r.discount/100)),...(promoError?['לא ניתן לאמת מבצעים — נא לאשר מחיר מול החנות.']:[]),'סה״כ: '+money(t.total/100),'אשמח לאישור ההזמנה.');const orderUrl='https://wa.me/972546375055?text='+encodeURIComponent(lines.join('\n'));window.open(orderUrl,'_blank','noopener,noreferrer');});
 drawCart();
-document.querySelector('footer a[href^="https://wa.me/"]').addEventListener('click',()=>measurement?.track('whatsapp_click','direct'));
+
 
 bindPresentation();
-loadCategories().catch(()=>{}); // A failed welcome-screen read is retried when entering.
-entry.whenEntered(loadCatalog);
+
+loadCatalog();

@@ -104,7 +104,7 @@
   const contact = element('a',footer);
   const status = element('span',panel,'access-status');
   status.setAttribute('role','status');
-  const entry = document.getElementById('storeEntry');
+  const entry = document.getElementById('entryLanguage');
   const purchase = document.getElementById('purchaseTerms');
   let strings;
 

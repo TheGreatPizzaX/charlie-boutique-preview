@@ -2,7 +2,7 @@
   'use strict';
   const termsKey = 'charlie-storefront:purchase-terms';
   const languageKey = 'charlie-storefront:entry-language';
-  const enteredKey = 'charlie-storefront:entered';
+
   const words = {
     he: {
       language:'שפה',title:'ברוכים הבאים לצ׳ארלי בוטיק 🐾',
@@ -88,10 +88,10 @@
     };
   }
 
-  function mount({measurement, termsEnabled, termsVersion}) {
+  function mount({termsEnabled, termsVersion}) {
     const doc = root.document;
     const el = id => doc.getElementById(id);
-    const welcome = el('storeEntry');
+
     const dialog = el('purchaseTerms');
     const selector = el('entryLanguage');
     let storage;
@@ -103,12 +103,13 @@
       if (Object.hasOwn(words,saved)) language = saved;
     } catch {  }
     function render() {
+      selector.lang = language;
       selector.setAttribute('aria-label',words[language].language);
       for (const button of selector.querySelectorAll('[data-language]')) {
         button.setAttribute('aria-pressed', String(button.dataset.language === language));
       }
-      measurement?.localize(words[language], language);
-      for (const container of [welcome,dialog]) {
+
+      for (const container of [dialog]) {
         container.lang = language;
         container.dir = language === 'he' ? 'rtl' : 'ltr';
         for (const node of container.querySelectorAll('[data-entry]')) node.textContent = node.dataset.entry === 'rights' ? words[language].choice + words[language].policyLead : words[language][node.dataset.entry];
@@ -130,48 +131,6 @@
     });
     render();
 
-    const content = el('storeContent');
-    const preferencePanel = el('measurementPreferences');
-    const state = measurement?.state();
-    const askForStatistics = Boolean(state && !state.gpc && !state.staff);
-    el('entryAllow').hidden = !askForStatistics;
-    el('entryMeasurement').hidden = !askForStatistics;
-    let entered = state?.consent === 'yes' || state?.consent === 'no';
-    try { if (!askForStatistics) entered ||= storage?.getItem(enteredKey) === 'yes'; } catch {  }
-    let onEnter;
-    function reveal(animate) {
-      welcome.hidden = true;
-      content.hidden = false;
-      if (measurement) {
-        el('measurementOpen').hidden = false;
-        el('privacyPreferencesLink').hidden = true;
-      }
-      if (animate) {
-        content.classList.add('entry-reveal');
-        content.tabIndex = -1;
-        content.focus({preventScroll:true});
-        root.scrollTo(0,0);
-      }
-      onEnter?.();
-    }
-    if (entered) reveal(false);
-    else if (measurement) {
-      preferencePanel.hidden = true;
-      el('measurementOpen').hidden = true;
-      el('privacyPreferencesLink').hidden = false;
-      el('measurementOpen').setAttribute('aria-expanded','false');
-    }
-    function choose(allow) {
-      if (entered || (allow && !askForStatistics)) return;
-      if (measurement) {
-        preferencePanel.querySelector(allow ? '[data-metrics-allow]' : '[data-metrics-deny]').click();
-      }
-      try { storage?.setItem(enteredKey, 'yes'); } catch {  }
-      entered = true;
-      reveal(true);
-    }
-    el('entryAllow').onclick = () => choose(true);
-    el('entryDeny').onclick = () => choose(false);
     let pendingOrder;
     const checkbox = el('termsAccept');
     dialog.addEventListener('cancel', () => { pendingOrder = undefined; });
@@ -189,10 +148,6 @@
       order();
     });
     return {
-      whenEntered(action) {
-        if (entered) action();
-        else onEnter = action;
-      },
       checkout(order) {
         if (!termsEnabled || terms.accepted()) return order();
         if (dialog.open) return;

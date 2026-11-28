@@ -14,23 +14,6 @@ for (const [name, digest] of Object.entries(manifest)) {
   files.set(name, data);
 }
 
-const script = [...files.keys()].find(name => /^scripts\/store\.[a-f0-9]+\.js$/.test(name));
-const oldGate = "const measurementEnabled=liveStore;";
-const newGate = `const cloudflareStore = location.origin === 'https://charlie-boutique-store.pages.dev' &&
-  ['/', '/index', '/index.html'].includes(location.pathname);
-const measurementEnabled=liveStore || cloudflareStore;`;
-
-function replaceOnce(source, from, to) {
-  if (source.split(from).length !== 2) throw new Error('Unexpected release reference: ' + from);
-  return source.replace(from, to);
-}
-const updatedScript = replaceOnce(files.get(script).toString(), oldGate, newGate);
-const updatedPath = 'scripts/store.' + hash(updatedScript).slice(0, 16) + '.js';
-files.delete(script);
-files.set(updatedPath, updatedScript);
-files.set('index.html', replaceOnce(files.get('index.html').toString(), script, updatedPath));
-files.set('_headers', fs.readFileSync(path.join(__dirname, '_headers')));
-
 // A pre-existing directory might contain old or private files. Never publish it.
 fs.mkdirSync(out);
 for (const [name, data] of files) {
