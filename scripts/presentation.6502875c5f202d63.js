@@ -7,8 +7,8 @@ const animalPaths = {
   'מכרסמים':'M5 15c0-3 1-5 4-6-3-5 3-8 5-3 4-2 6 1 4 4l4 4c0 3-4 5-9 5H8c-2 0-3-2-3-4Z M5 16c-6-1-5 6 1 5 M16 12h.1m3 3 4 1',
 };
 const categoryOrder=Object.keys(animalPaths);
-let pendingDestination=null;
-let pendingCategory=null;
+
+
 let returnFocus=null;
 
 function categoryIcon(name) {
@@ -23,12 +23,7 @@ function categoryIcon(name) {
   return svg;
 }
 function goToShelf(id) {
-  if (!$('storeEntry').hidden) {
-    pendingDestination=id;
-    $('storeEntry').scrollIntoView({block:'center'});
-    $('entryDeny').focus({preventScroll:true});
-    return;
-  }
+
   if (id==='cart') {openCart();return;}
   const target=$(id==='search'?'catalog':id);
   if (!target || target.hidden) return;
@@ -36,11 +31,8 @@ function goToShelf(id) {
   if (id==='search') $('search').focus({preventScroll:true});
 }
 function selectCategory(id) {
-  pendingCategory=id;
-  if ($('storeEntry').hidden) {
-    active=id;selected.clear();$('search').value='';
-    filters();render();pendingCategory=null;
-  }
+  active=id;selected.clear();$('search').value='';
+    filters();render();
   goToShelf('catalog');
 }
 function showShortcuts(rows) {
@@ -54,7 +46,7 @@ function showShortcuts(rows) {
   $('shortcuts').replaceChildren(...buttons);
 }
 function openCart() {
-  if (!$('storeEntry').hidden) {goToShelf('cart');return;}
+
   const overlay=$('cartOverlay');
   if (overlay.classList.contains('open')) return;
   returnFocus=document.activeElement;
@@ -104,8 +96,8 @@ function renderMerchandising() {
     copy.append(node('span',featured.brand,'brand-tag'),node('h3',featured.name),action);
     row.append(copy);$('featured').replaceChildren(row);
   }
-  if(pendingCategory!==null){active=pendingCategory;selected.clear();pendingCategory=null;filters();render();}
-  if(pendingDestination){const target=pendingDestination;pendingDestination=null;goToShelf(target);}
+
+
 }
 function bindPresentation() {
   $('dockCart').onclick=()=>$('cartOpen').click();

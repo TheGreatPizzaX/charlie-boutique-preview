@@ -35,7 +35,7 @@
     const saved = JSON.parse(storage.getItem(key));
     if ([90,100,110,120,130,140].includes(saved?.size)) settings.size = saved.size;
     for (const option of toggles) settings[option] = saved?.[option] === true;
-  } catch {  }
+  } catch { /* preferences remain available for the current page */ }
 
   const element = (tag, parent, className) => {
     const node = document.createElement(tag);
@@ -57,6 +57,14 @@
     parent.append(graphic);
   }
   const widget = element('div',document.body,'access-widget');
+  const mobileDock = window.matchMedia('(max-width:550px)');
+  function positionWidget() {
+    const slot = document.getElementById(mobileDock.matches ? 'mobileAccess' : 'desktopAccess');
+    const modal = document.getElementById('purchaseTerms');
+    (modal?.open ? modal : slot || document.body).append(widget);
+  }
+  mobileDock.addEventListener('change',positionWidget);
+  positionWidget();
   const trigger = element('button',widget,'access-trigger');
   addIcon(trigger,'access');
   trigger.setAttribute('aria-expanded','false');
@@ -96,7 +104,7 @@
   const contact = element('a',footer);
   const status = element('span',panel,'access-status');
   status.setAttribute('role','status');
-  const entry = document.getElementById('storeEntry');
+  const entry = document.getElementById('entryLanguage');
   const purchase = document.getElementById('purchaseTerms');
   let strings;
 
@@ -132,7 +140,7 @@
   }
 
   function save() {
-    try { storage?.setItem(key, JSON.stringify(settings)); } catch {  }
+    try { storage?.setItem(key, JSON.stringify(settings)); } catch { /* current page still works */ }
     apply();
   }
 
@@ -151,7 +159,7 @@
   for (const option of toggles) buttons[option].onclick = () => { settings[option] = !settings[option]; save(); };
   buttons.reset.onclick = () => {
     Object.assign(settings,defaults);
-    try { storage?.removeItem(key); } catch {  }
+    try { storage?.removeItem(key); } catch { /* current page still resets */ }
     apply();
     status.textContent = strings.restored;
   };
@@ -169,7 +177,7 @@
   if (entry) new MutationObserver(translate).observe(entry,{attributes:true,attributeFilter:['lang']});
   if (purchase) new MutationObserver(() => {
     show(false,false);
-    (purchase.open ? purchase : document.body).append(widget);
+    positionWidget();
   }).observe(purchase,{attributes:true,attributeFilter:['open']});
   translate();
   apply();
