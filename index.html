@@ -207,16 +207,18 @@
 <h2>סל הקניות שלי</h2>
 <button class="mini" id="cartClose">סגירה</button>
 </div>
-<div id="cartItems">
+<div class="cart-scroll">
+<div id="cartItems"></div>
+<div class="shipping-progress" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h12v11H2z M14 10h4l4 4v3h-8 M8 18a2 2 0 1 1-4 0 2 2 0 0 1 4 0 M20 18a2 2 0 1 1-4 0 2 2 0 0 1 4 0"/></svg><p id="deliveryStatus" role="status"></p></div>
+<fieldset id="supplyField" aria-describedby="deliveryStatus" hidden>
+<legend id="supplyLabel"></legend>
+<div class="supply-options">
+<label><input type="radio" name="cartSupply" id="supply-pickup" value="pickup" checked><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10l2-6h14l2 6 M4 11v9h16v-9 M9 20v-6h6v6 M3 10q2 4 5 0 2 4 4 0 2 4 4 0 3 4 5 0"/></svg><span id="pickupLabel"></span></label>
+<label><input type="radio" name="cartSupply" id="supply-delivery" value="delivery" ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h12v11H2z M14 10h4l4 4v3h-8 M8 18a2 2 0 1 1-4 0 2 2 0 0 1 4 0 M20 18a2 2 0 1 1-4 0 2 2 0 0 1 4 0"/></svg><span id="deliveryLabel"></span></label>
+</div></fieldset>
+<div id="cartTotal"></div>
 </div>
-<div id="cartTotal">
-</div>
-<label id="supplyField" hidden><span id="supplyLabel"></span>
-<select class="variant" id="supplyMethod" aria-describedby="deliveryStatus">
-<option value="pickup"></option><option value="delivery"></option>
-</select></label>
-<p id="deliveryStatus" role="status" hidden></p>
-<button class="btn" id="checkout">שליחת הזמנה בוואטסאפ</button>
+<div class="cart-footer"><button class="btn" id="checkout">שליחת הזמנה בוואטסאפ</button></div>
 </section>
 </div>
 <footer class="store-footer">
@@ -266,10 +268,10 @@
 <script src="./premium/language.js"></script>
 <script src="./scripts/entry.6c74789d08cde71d.js">
 </script>
-<script src="./scripts/pricing.0cbc6b7cdb4488cb.js"></script>
+<script src="./scripts/pricing.ec1a8515f34990aa.js"></script>
 <script src="./premium/shelf.js"></script>
-<script src="./scripts/presentation.470221aed165de1e.js"></script>
-<script src="./scripts/store.f67beea4fd3ce4ee.js">
+<script src="./scripts/presentation.2eaf2c4bf0f5ec98.js"></script>
+<script src="./scripts/store.f251a87dbdaac9fd.js">
 </script>
 <script src="./premium/home.js"></script><script src="./premium/commerce.js"></script>
 </body>
