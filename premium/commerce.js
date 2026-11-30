@@ -28,6 +28,7 @@
   new MutationObserver(update).observe(document.querySelector('#entryLanguage'),{subtree:true,attributes:true,attributeFilter:['aria-pressed']});
   new MutationObserver(update).observe(document.querySelector('#shortcuts'),{childList:true});
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const motionReduced=()=>reduced.matches || document.documentElement.classList.contains("access-motion");
   const labels = {he:'נוסף לסל',en:'Added to cart',ru:'Добавлено в корзину'};
   let opening, flight, badgeMotion;
   const resets = new WeakMap();
@@ -52,14 +53,14 @@
     const badge = document.getElementById('cartCount');
     const target = cart.getBoundingClientRect().width ? cart : document.getElementById('dockCart');
     function arrive() {
-      if (!reduced.matches) {
+      if (!motionReduced()) {
         badgeMotion?.cancel();
         badgeMotion=(badge.getBoundingClientRect().width ? badge : target).animate(
           [{transform:'scale(1)'},{transform:'scale(1.25)',offset:.45},{transform:'scale(1)'}],{duration:260});
       }
       open();
     }
-    if (reduced.matches || !button) {arrive();return;}
+    if (motionReduced() || !button) {arrive();return;}
     if (photo?.naturalWidth) {
       const src=photo.getBoundingClientRect(), dest=target.getBoundingClientRect();
       const thumb=photo.cloneNode(false);
@@ -93,10 +94,10 @@
   };
   window.updateDeliveryMeter(totals());
   window.cartQuantityChanged = id => {
-    if (reduced.matches || document.documentElement.classList.contains("access-motion") || !document.getElementById('cartOverlay').classList.contains('open')) return;
+    if (motionReduced() || !document.getElementById('cartOverlay').classList.contains('open')) return;
     const row = document.querySelector('.cart-row[data-variant-id="'+CSS.escape(id)+'"]');
     const amounts = [...(row?.querySelectorAll('.cart-actions span,.smart-cost strong') || []),
-      document.querySelector('#cartTotal strong')];
+      document.querySelector('#cartTotal .summary-total bdi')];
     for (const value of amounts) value?.animate([{opacity:.45,transform:'translateY(3px)'},{opacity:1,transform:'none'}],{duration:240,easing:'ease-out'});
   };
   window.addEventListener('load', () => {

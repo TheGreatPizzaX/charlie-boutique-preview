@@ -107,7 +107,7 @@ function bindPresentation() {
   document.addEventListener('keydown',event=>{
     if (!$('cartOverlay').classList.contains('open')) return;
     if(event.key!=='Tab')return;
-    const buttons=Array.from($('cartOverlay').querySelectorAll('button:not(:disabled),select:not(:disabled)'));
+    const buttons=Array.from($('cartOverlay').querySelectorAll('button:not(:disabled),input[type=radio]:checked:not(:disabled)')).filter(el=>el.getClientRects().length);
     const first=buttons[0],last=buttons[buttons.length-1];
     if(!buttons.includes(document.activeElement)){event.preventDefault();(event.shiftKey?last:first).focus();}
     else if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}

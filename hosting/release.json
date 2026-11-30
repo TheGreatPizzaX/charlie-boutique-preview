@@ -5,7 +5,7 @@
   "assets/hero-small.82a95f0728358f96.jpg": "82a95f0728358f961688017656a4e7e6d98e1a5d38b83731db14f59eb82df0b3",
   "assets/hero.625943687bc12456.jpg": "625943687bc12456882145736597b345a515e65891422d0358c59f1a2d407508",
   "assets/logo.b0ebe9b97b686d28.png": "b0ebe9b97b686d28275fffb637e15b9da1a62a178b0b3710ae4431a74d9c4378",
-  "index.html": "a50564620d3884a94edd42f070663f3b5aca49bba7c14c0841d3d93b36c941a4",
+  "index.html": "bb51869a47ece813a7b8f1017795448a4087813568cd012ba738f476c98f059a",
   "measurement.f20393883e6bb42e.css": "f20393883e6bb42ead6ae3833d40ed1a943c217dc39defcbe0b9d159abfc8f31",
   "privacy-en.html": "4462ec17d30615094fa4ca0457eaa8c29adf0ae07437c8395bb3e956037aaa28",
   "privacy-ru.html": "445aca8012b6fa85b11f0b51e714c65d00e82499a768fb9bc9b5e6d764c90ee8",
@@ -18,8 +18,8 @@
   "styles/tokens.abccb46f831fa7a2.css": "abccb46f831fa7a2a650bc3d7604a80946595095f204f05bd6f945dd7c48ecb7",
   "styles/photo.7d3762dcf3634e62.css": "7d3762dcf3634e62eb509f92810f2fd2b814f093cb9df666b564880f04e6f725",
   "styles/mobile-catalog.cab6c6909249c795.css": "cab6c6909249c79564aa4beedcade60a01685da776b2631c1d6c57a7f92b7d17",
-  "premium/commerce.css": "bbf229d803af5cff6f1a4bc2122d7cd5e6ecfdacba91771c83d9deb175a893b2",
-  "premium/commerce.js": "565b4ceb8bde107c8a3d87742d7e0441ba090b3f96c93e0a3b747c7808be4842",
+  "premium/commerce.css": "bd0886565b2c81a6ef7306498c05059b0455c796b56d77423e6b11d8ce9b7d37",
+  "premium/commerce.js": "75f8b4e336eb16bbcdc92cbb0e7f995ff7abf7a602720ca5d1e12180a8105a12",
   "premium/home.css": "ca96dbe575ea795439a4e521e66c34c08b94b405dff0aa73d670761b7394cc2b",
   "premium/home.js": "96b6fcbee5e0e43e2c1fa40d8053dc3ac1b313b05bbe40e486878c95b0cf3e19",
   "premium/shelf.css": "245e107d548b2dceb098bc3d5bce4c33c3c6991549c07bc76a796d11746cc3e9",
@@ -34,7 +34,7 @@
   "premium/assets/hamster.jpg": "a6fccb737eaf2be094a3a0182aafbc37e404bfaa9909044b0d59cd9653f3a9e0",
   "scripts/entry.6c74789d08cde71d.js": "6c74789d08cde71dbd26128c27015b27d2e170bfddcf137e8f2278fed33a8633",
   "premium/language.js": "5f32922b7aa2f5792a5b9fba4eec7c7ef4d00e6cce30cf8e3b8751bd37d35800",
-  "scripts/presentation.470221aed165de1e.js": "470221aed165de1e58e2167c6b2445f307cd18cb357d0ff9978d44f27a271610",
-  "scripts/store.ab53d358429791b9.js": "ab53d358429791b930fcefa6b28442a5b85671288724cbadd9617a986139bd59",
-  "scripts/pricing.ec1a8515f34990aa.js": "ec1a8515f34990aa4eaac63ce6fecebeecf882a81a8d43a57bf90d66e15d09d2"
+  "scripts/pricing.ec1a8515f34990aa.js": "ec1a8515f34990aa4eaac63ce6fecebeecf882a81a8d43a57bf90d66e15d09d2",
+  "scripts/presentation.2eaf2c4bf0f5ec98.js": "2eaf2c4bf0f5ec9858e079b8242b9f39424c4e2dbbbfc48e651fc96667712f9b",
+  "scripts/store.f251a87dbdaac9fd.js": "f251a87dbdaac9fd5f7f9bfcd5df933725fb437c65836e060c2289d4ab84dbf7"
 }

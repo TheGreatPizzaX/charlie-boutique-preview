@@ -365,7 +365,10 @@ function drawCart() {
     if (original>final) cost.append(node('del',money(original/100)));
     cost.append(node('strong',money(final/100)));
     copy.append(cost);
-    const remove=node('button',t.remove,'mini');
+    const remove=node('button',null,'mini cart-remove');
+    remove.setAttribute('aria-label',t.remove+' · '+p.name);
+    remove.title=t.remove;
+    remove.innerHTML='<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v6m4-6v6"/></svg>';
     remove.onclick=()=>change(-qty);
     actions.append(remove);
     row.append(actions);
@@ -373,26 +376,31 @@ function drawCart() {
   }
   $('cartCount').textContent=sum.count;
   $('cartOpen').setAttribute('aria-label',t.cart+' ('+sum.count+')');
-  $('deliveryStatus').hidden=!sum.count;
-  const method = $('supplyMethod');
+  $('deliveryStatus').parentElement.hidden=!sum.count;
+  const delivery = $('supply-delivery');
   const eligible = canDeliver(sum);
   $('supplyField').hidden = !sum.count;
   $('supplyLabel').textContent = t.method;
-  method.options[0].textContent = t.pickup;
-  method.options[1].textContent = t.delivery;
-  method.options[1].disabled = !eligible;
-  method.disabled = !eligible;
-  if (!eligible) method.value = 'pickup';
+  $('pickupLabel').textContent=t.pickup;
+  $('deliveryLabel').textContent=t.delivery;
+  delivery.disabled=!eligible;
+  if (!eligible) $('supply-pickup').checked=true;
+  $('deliveryStatus').parentElement.classList.toggle('eligible',eligible);
   const remaining = Math.max(0, freeDeliveryMinimum - sum.total);
   $('deliveryStatus').textContent = promoError ? t.pickup + '. ' + t.promo :
     eligible ? t.deliveryYes : t.deliveryNo.replace('{amount}', money(remaining / 100));
   window.updateDeliveryMeter?.(sum);
   if (!sum.count) box.append(node('p',t.empty));
   smartExtras(box,sum,labels);
-  $('cartTotal').replaceChildren(node('div',t.subtotal+': '+money(sum.original/100)),
-    ...sum.applied.map(r=>node('div',r.name+': '+money(r.discount/100),'promo')),
-    ...(sum.original>sum.total?[node('div',labels[2]+' · '+money((sum.original-sum.total)/100),'smart-saving')]:[]),
-    ...(promoError?[node('div',t.promo,'notice')]:[]),node('strong',t.total+': '+money(sum.total/100)));
+  function summaryRow(label,amount,cls) {
+    const line=node('div',null,cls);
+    line.append(node('span',label),node('bdi',money(amount/100)));
+    return line;
+  }
+  $('cartTotal').replaceChildren(summaryRow(t.subtotal,sum.original,'summary-line'),
+    ...sum.applied.map(r=>summaryRow(r.name,-r.discount,'summary-line')),
+    ...(sum.original>sum.total?[summaryRow(labels[2],sum.original-sum.total,'smart-saving')]:[]),
+    ...(promoError?[node('div',t.promo,'notice')]:[]),summaryRow(t.total,sum.total,'summary-total'));
   $('checkout').disabled=!sum.count;
 }
 new MutationObserver(()=>{
@@ -404,7 +412,7 @@ $('cartOpen').onclick=()=>{drawCart();openCart($('cartOpen'));};$('cartClose').o
 $('checkout').onclick = () => entry.checkout(() => {
   const sum = totals();
   if (!sum.count) return;
-  const method = $('supplyMethod').value;
+  const method = $('supplyField').querySelector('input:checked')?.value;
   if (method !== 'pickup' && (method !== 'delivery' || !canDeliver(sum))) {
     drawCart();
     return;
