@@ -268,6 +268,10 @@ button.inbox-trigger:hover,#store-inbox header button:hover {background:var(--cr
 #cartOverlay #checkout{background:#ffd34d;color:#332617;min-height:48px;width:100%;margin:0;border-radius:13px;font-weight:750}
 #cartOverlay #checkout:disabled{opacity:.6}
 @media(max-width:355px){#cartItems .cart-row{column-gap:6px;padding:8px}.cart-actions span{min-width:1em}}
-@media(max-width:700px){#cartOverlay .modal{width:100%;max-height:92dvh}}
+@media(max-width:700px){
+  /* The drawer covers the page dock. Its footer already reserves the bottom safe area. */
+  #cartOverlay.open{padding-block:env(safe-area-inset-top,0px) 0}
+  #cartOverlay .modal{width:100%;max-height:min(92dvh,100%)}
+}
 @media(prefers-reduced-motion:reduce){#cartOverlay *,#cartOverlay{animation:none!important;transition:none!important}}
 .access-motion #cartOverlay *,.access-motion #cartOverlay{animation:none!important;transition:none!important}
