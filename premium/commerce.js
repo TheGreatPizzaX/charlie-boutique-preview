@@ -93,9 +93,9 @@
   };
   window.updateDeliveryMeter(totals());
   window.cartQuantityChanged = id => {
-    if (reduced.matches || !document.getElementById('cartOverlay').classList.contains('open')) return;
+    if (reduced.matches || document.documentElement.classList.contains("access-motion") || !document.getElementById('cartOverlay').classList.contains('open')) return;
     const row = document.querySelector('.cart-row[data-variant-id="'+CSS.escape(id)+'"]');
-    const amounts = [...(row?.querySelectorAll('.cart-actions span,.cart-actions strong') || []),
+    const amounts = [...(row?.querySelectorAll('.cart-actions span,.smart-cost strong') || []),
       document.querySelector('#cartTotal strong')];
     for (const value of amounts) value?.animate([{opacity:.45,transform:'translateY(3px)'},{opacity:1,transform:'none'}],{duration:240,easing:'ease-out'});
   };

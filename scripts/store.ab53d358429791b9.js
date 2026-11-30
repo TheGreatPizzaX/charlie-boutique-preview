@@ -119,7 +119,7 @@ async function loadCatalog() {
     products=productRows;
     promoError=offers===null;
     promos=offers ?? [];
-    filters();render();drawCart();renderMerchandising();
+    restoreCart();filters();render();drawCart();renderMerchandising();
   } catch {
     const status=node('p',uiText('לא ניתן לטעון את הקטלוג כרגע.'));
     status.dataset.ui='לא ניתן לטעון את הקטלוג כרגע.';
@@ -192,6 +192,114 @@ const cartLabels = {
   }
 };
 
+const smartLabels = {
+  he:['צ׳ארלי ממליץ במיוחד בשבילך','הוספה לסל','החיסכון שלך','ביטול ההסרה','המוצר הוסר מהסל','הסל עודכן לפי המחירים, המבצעים והזמינות הנוכחיים.','עם המוצר הזה מגיעים למשלוח חינם באשקלון.'],
+  en:['Charlie’s picks for you','Add to cart','Your savings','Undo removal','Item removed','Your cart was updated to reflect current prices, offers and availability.','Adding this item qualifies your cart for free delivery in Ashkelon.'],
+  ru:['Чарли рекомендует для вас','В корзину','Ваша экономия','Отменить удаление','Товар удалён','Корзина обновлена с учётом текущих цен, акций и наличия.','С этим товаром вам доступна бесплатная доставка по Ашкелону.']
+};
+const storageKey='charlie.shopping-cart.v1';
+let restored=false, restoreNotice=false, removedItem=null;
+function persistCart() {
+  if (!restored) return;
+  try {
+    if (!cart.size) {localStorage.removeItem(storageKey);return;}
+    const sum=totals();
+    const lines=Array.from(cart,([id,{v,qty}])=>({id,qty,price:price(v),discount:promoError?null:sum.lineDiscount.get(id)}));
+    localStorage.setItem(storageKey,JSON.stringify(lines));
+  } catch {}
+}
+function restoreCart() {
+  if (restored) return;
+  let lines;
+  try {lines=JSON.parse(localStorage.getItem(storageKey));} catch {}
+  restored=true;
+  if (!Array.isArray(lines)) return;
+  const variants=new Map(products.flatMap(p=>p.product_variants.map(v=>[v.id,{p,v}])));
+  for(const line of lines) {
+    if (!line || !Number.isSafeInteger(line.qty) || line.qty<=0) continue;
+    const item=variants.get(line.id);
+    if (!item?.v.in_stock) {restoreNotice=true;continue;}
+    if (price(item.v)!==line.price) restoreNotice=true;
+    cart.set(line.id,{...item,qty:line.qty});
+  }
+  const sum=totals();
+  if (!promoError && lines.some(line=>line && line.discount!==null && cart.has(line.id) && line.discount!==sum.lineDiscount.get(line.id))) restoreNotice=true;
+  persistCart();
+}
+function shoppingProfile(p) {
+  const ancestry=[];
+  let cat=cats.find(c=>c.id===p.category_id);
+  while(cat && !ancestry.includes(cat)) {ancestry.push(cat);cat=cats.find(c=>c.id===cat.parent_id);}
+  const speciesNames=['כלבים','חתולים','דגים','ציפורים','מכרסמים'];
+  let species=ancestry.at(-1)?.name;
+  if (!speciesNames.includes(species)) {
+    const matches=[['כלבים',/לכלב|for dogs?\b/i],['חתולים',/לחתול|for cats?\b/i],['דגים',/לדגים|for fish\b/i],['ציפורים',/לציפור|for birds?\b/i],['מכרסמים',/למכרסמ|for rodents?\b/i]].filter(([,re])=>re.test(p.name));
+    if(matches.length!==1) return null;
+    species=matches[0][0];
+  }
+  const text=[...ancestry.map(c=>c.name),p.name].join(' ');
+  let kind;
+  if (/חטיפ|חטיף|treat|snack|лакомств/i.test(text)) kind='treat';
+  else if (/מזון|שימור|אוכל|כופתיות|food|kibble|корм/i.test(text) || /מזון (יבש|רטוב|מלא)|complete (pet |dog |cat )?food/i.test(p.description || '')) kind='food';
+  else if (/צעצוע|משחק|toy|игрушк/i.test(text)) kind='toy';
+  return kind ? {species,kind} : null;
+}
+function cartSuggestions(sum) {
+  if (!cart.size || promoError) return [];
+  const profiles=[], present=new Set();
+  for(const {p} of cart.values()) {present.add(p.id);const profile=shoppingProfile(p);if(profile)profiles.push(profile);}
+  const candidates=[];
+  for(const p of products) {
+    if (present.has(p.id)) continue;
+    const profile=shoppingProfile(p);
+    if (!profile || !profiles.some(x=>x.species===profile.species && x.kind!==profile.kind)) continue;
+    for(const v of p.product_variants) {
+      if (!v.in_stock || !Number.isFinite(price(v)) || price(v)<=0) continue;
+      const projected=new Map(cart);
+      projected.set(v.id,{p,v,qty:1});
+      const next=totals(projected);
+      const unlock=!canDeliver(sum) && canDeliver(next);
+      candidates.push({p,v,unlock,distance:canDeliver(sum)?next.total-sum.total:Math.abs(next.total-freeDeliveryMinimum),offer:next.discount>sum.discount || price(v)<Number(v.price)});
+    }
+  }
+  candidates.sort((a,b)=>Number(b.unlock)-Number(a.unlock)||a.distance-b.distance||Number(b.offer)-Number(a.offer)||a.v.id.localeCompare(b.v.id));
+  const seen=new Set();
+  return candidates.filter(({p})=>!seen.has(p.id)&&seen.add(p.id)).slice(0,2);
+}
+function smartExtras(box,sum,labels) {
+  if (restoreNotice) box.prepend(node('p',labels[5],'smart-notice'));
+  if (removedItem) {
+    const notice=node('div',null,'smart-notice');
+    const undo=node('button',labels[3],'mini');
+    undo.id='undoCartRemoval';
+    undo.onclick=()=>{
+      const {p,v,qty}=removedItem;
+      const existing=cart.get(v.id);
+      cart.set(v.id,{p,v,qty:qty+(existing?.qty||0)});
+      removedItem=null;persistCart();drawCart();
+      box.querySelector('[data-variant-id="'+CSS.escape(v.id)+'"] button')?.focus();
+    };
+    notice.append(node('span',labels[4]+' · '+removedItem.p.name),undo);box.append(notice);
+  }
+  const picks=cartSuggestions(sum);
+  if (!picks.length) return;
+  const section=node('section',null,'smart-picks');
+  section.append(node('h3',labels[0]));
+  for (const {p,v,unlock} of picks) {
+    const row=node('div',null,'smart-pick'),details=node('div');
+    details.append(node('strong',p.name),node('div',v.size+' · '+money(price(v))));
+    if (unlock) details.append(node('small',labels[6]));
+    const add=node('button',labels[1],'mini');
+    add.setAttribute('aria-label',labels[1]+' · '+p.name);
+    add.onclick=()=>{
+      cart.set(v.id,{p,v,qty:1});persistCart();drawCart();
+      box.querySelector('[data-variant-id="'+CSS.escape(v.id)+'"] button')?.focus();
+      window.cartQuantityChanged?.(v.id);
+    };
+    row.append(productPhoto(p),details,add);section.append(row);
+  }
+  box.append(section);
+}
 const freeDeliveryMinimum = 25000; // Agorot, after discounts.
 function canDeliver(sum) {
   return !promoError && sum.total >= freeDeliveryMinimum;
@@ -202,7 +310,7 @@ function addCart(p, v, source) {
   const item = cart.get(v.id);
   if (item) item.qty++;
   else cart.set(v.id, {p,v,qty:1});
-  drawCart();
+  persistCart();drawCart();
   if (window.presentCartAddition) window.presentCartAddition(()=>openCart(source?.matches('button') ? source : document.activeElement),source);
   else openCart(source);
 }
@@ -221,21 +329,26 @@ function drawCart() {
   $('cartClose').textContent = t.close;
   $('checkout').textContent = t.checkout;
   const box = $('cartItems');
+  const sum=totals(), labels=smartLabels[lang] || smartLabels.he;
   box.replaceChildren();
   for (const [id,item] of cart) {
     const {p,v,qty} = item;
     const row = node('div',null,'cart-row');
     row.dataset.variantId = id;
-    row.append(node('strong',p.name),node('div',v.size+' · '+money(price(v))+' '+t.unit));
+    const copy=node('div',null,'smart-details');
+    copy.append(node('strong',p.name),node('div',v.size+' · '+money(price(v))+' '+t.unit));
+    row.append(productPhoto(p),copy);
     const actions = node('div',null,'cart-actions');
     function change(delta) {
+      if (item.qty+delta<=0) removedItem={...item};
       item.qty += delta;
       if (item.qty <= 0) cart.delete(id);
+      persistCart();
       const index=Array.from(actions.querySelectorAll('button')).indexOf(document.activeElement);
       drawCart();
       if (index>=0) {
         const next=box.querySelector('[data-variant-id="'+CSS.escape(id)+'"]');
-        (next?.querySelectorAll('button')[index] || $('cartClose')).focus({preventScroll:true});
+        (next?.querySelectorAll('button')[index] || $('undoCartRemoval') || $('cartClose')).focus({preventScroll:true});
       }
       window.cartQuantityChanged?.(id);
     }
@@ -245,14 +358,19 @@ function drawCart() {
       button.onclick=()=>change(delta);
       actions.append(button);
     }
-    actions.append(node('span',t.quantity+': '+qty),node('strong',money(price(v)*qty)));
+    actions.insertBefore(node('span',String(qty)),actions.lastChild);
+    const original=Math.round(Number(v.price)*100)*qty;
+    const final=Math.round(price(v)*100)*qty-sum.lineDiscount.get(id);
+    const cost=node('div',null,'smart-cost');
+    if (original>final) cost.append(node('del',money(original/100)));
+    cost.append(node('strong',money(final/100)));
+    copy.append(cost);
     const remove=node('button',t.remove,'mini');
     remove.onclick=()=>change(-qty);
     actions.append(remove);
     row.append(actions);
     box.append(row);
   }
-  const sum = totals();
   $('cartCount').textContent=sum.count;
   $('cartOpen').setAttribute('aria-label',t.cart+' ('+sum.count+')');
   $('deliveryStatus').hidden=!sum.count;
@@ -270,8 +388,10 @@ function drawCart() {
     eligible ? t.deliveryYes : t.deliveryNo.replace('{amount}', money(remaining / 100));
   window.updateDeliveryMeter?.(sum);
   if (!sum.count) box.append(node('p',t.empty));
-  $('cartTotal').replaceChildren(node('div',t.subtotal+': '+money(sum.subtotal/100)),
+  smartExtras(box,sum,labels);
+  $('cartTotal').replaceChildren(node('div',t.subtotal+': '+money(sum.original/100)),
     ...sum.applied.map(r=>node('div',r.name+': '+money(r.discount/100),'promo')),
+    ...(sum.original>sum.total?[node('div',labels[2]+' · '+money((sum.original-sum.total)/100),'smart-saving')]:[]),
     ...(promoError?[node('div',t.promo,'notice')]:[]),node('strong',t.total+': '+money(sum.total/100)));
   $('checkout').disabled=!sum.count;
 }
