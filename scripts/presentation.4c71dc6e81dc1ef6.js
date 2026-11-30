@@ -89,6 +89,7 @@ function renderMerchandising() {
   const featured=products.find(p=>p.id==='e3b37c4b-9ee0-4e9a-8315-88ff86cc891c' &&
     p.product_variants.some(variant=>variant.in_stock));
   $('spotlight').hidden=!featured;
+document.dispatchEvent(new CustomEvent('store-recommendations',{detail:{products,featured}}));
   if(featured){
     const row=node('article',null,'feature-row'),copy=node('div'),action=node('button','לפרטי המוצר','btn');
     row.append(productPhoto(featured));
