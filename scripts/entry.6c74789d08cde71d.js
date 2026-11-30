@@ -103,6 +103,7 @@
       if (Object.hasOwn(words,saved)) language = saved;
     } catch {  }
     function render() {
+      translateStorefront(language);
       selector.lang = language;
       selector.setAttribute('aria-label',words[language].language);
       for (const button of selector.querySelectorAll('[data-language]')) {

@@ -31,7 +31,7 @@ function goToShelf(id) {
   if (id==='search') $('search').focus({preventScroll:true});
 }
 function selectCategory(id) {
-  active=id;selected.clear();$('search').value='';
+  activeOffer=null;active=id;selected.clear();$('search').value='';
     filters();render();
   goToShelf('catalog');
 }
@@ -45,13 +45,13 @@ function showShortcuts(rows) {
   });
   $('shortcuts').replaceChildren(...buttons);
 }
-function openCart() {
+function openCart(opener=document.activeElement) {
 
   const overlay=$('cartOverlay');
   if (overlay.classList.contains('open')) return;
-  returnFocus=document.activeElement;
+  returnFocus=opener;
   overlay.classList.add('open');document.body.style.overflow='hidden';
-  $('cartClose').focus();
+  $('cartClose').focus({preventScroll:true});
 }
 function closeCart() {
   const overlay=$('cartOverlay');
@@ -60,7 +60,7 @@ function closeCart() {
   if(returnFocus?.isConnected)returnFocus.focus({preventScroll:true});
 }
 function shopFilter(search) {
-  active='';selected.clear();$('search').value=search;
+  activeOffer=null;active='';selected.clear();$('search').value=search;
   filters();render();goToShelf('catalog');
 }
 function renderMerchandising() {
@@ -69,14 +69,11 @@ function renderMerchandising() {
   $('offerList').replaceChildren(...offers.map(offer=>{
     const panel=node('article',null,'offer-panel');
     const amount=node('strong',offer.discount_percent+'%');amount.dir='ltr';
-    const action=node('button','למוצרים שבמבצע','btn');
+    const action=node('button',uiText('למוצרים שבמבצע'),'btn');
     action.onclick=()=>{
-      active='';selected.clear();$('search').value='';filters();render();
-      const eligibleIds=new Set(products.filter(p=>p.product_variants.some(v=>eligible(offer,v))).map(p=>String(p.id)));
-      const cards=Array.from($('products').children);
-      cards.forEach(card=>{card.hidden=!eligibleIds.has(card.dataset.productId);});
-      $('resultCount').textContent=eligibleIds.size+' מוצרים במבצע';
-      goToShelf('catalog');
+      activeOffer=offer.id;
+      active='';selected.clear();$('search').value='';
+      filters();render();goToShelf('catalog');
     };
     panel.append(amount,node('h3',offer.name),action);return panel;
   }));
@@ -91,7 +88,7 @@ function renderMerchandising() {
   $('spotlight').hidden=!featured;
 document.dispatchEvent(new CustomEvent('store-recommendations',{detail:{products,featured}}));
   if(featured){
-    const row=node('article',null,'feature-row'),copy=node('div'),action=node('button','לפרטי המוצר','btn');
+    const row=node('article',null,'feature-row'),copy=node('div'),action=node('button',uiText('לפרטי המוצר'),'btn');
     row.append(productPhoto(featured));
     action.onclick=()=>{shopFilter(featured.name);const details=$('products').querySelector('details');if(details)details.open=true;};
     copy.append(node('span',featured.brand,'brand-tag'),node('h3',featured.name),action);
@@ -101,17 +98,19 @@ document.dispatchEvent(new CustomEvent('store-recommendations',{detail:{products
 
 }
 function bindPresentation() {
-  $('dockCart').onclick=()=>$('cartOpen').click();
+  $('dockCart').onclick=()=>{drawCart();openCart($('dockCart'));};
   document.querySelectorAll('[data-shop],[data-search]').forEach(link=>{
-    link.addEventListener('click',event=>{event.preventDefault();goToShelf(link.hasAttribute('data-search')?'search':link.hash.slice(1));});
+    link.addEventListener('click',event=>{event.preventDefault();if(link.hasAttribute('data-all-products')){selectCategory('');return;}goToShelf(link.hasAttribute('data-search')?'search':link.hash.slice(1));});
   });
   $('entryLanguage').addEventListener('click',()=>{$('languageMenu').open=false;});
   document.addEventListener('click',event=>{if(!$('languageMenu').contains(event.target))$('languageMenu').open=false;});
-  $('cartOverlay').addEventListener('keydown',event=>{
+  document.addEventListener('keydown',event=>{
+    if (!$('cartOverlay').classList.contains('open')) return;
     if(event.key!=='Tab')return;
-    const buttons=Array.from($('cartOverlay').querySelectorAll('button:not(:disabled)'));
+    const buttons=Array.from($('cartOverlay').querySelectorAll('button:not(:disabled),select:not(:disabled)'));
     const first=buttons[0],last=buttons[buttons.length-1];
-    if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}
+    if(!buttons.includes(document.activeElement)){event.preventDefault();(event.shiftKey?last:first).focus();}
+    else if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}
     else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
   });
 }
