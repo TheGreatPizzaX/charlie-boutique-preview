@@ -1,0 +1,46 @@
+/* Retail sections use the existing catalogue and store photography slots. */
+.benefits{grid-template-columns:repeat(4,minmax(0,1fr))}
+#shortcuts .category-card{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template:1fr/1fr auto;align-items:end;border:0;border-radius:14px;padding:0;background:#45372a;color:white}
+#shortcuts .category-card img,#shortcuts .category-card .animal-icon{grid-area:1/1/2/3;aspect-ratio:1.38;width:100%;border-radius:0}
+#shortcuts .category-card::before{content:"";grid-area:1/1/2/3;align-self:stretch;z-index:1;background:linear-gradient(transparent 28%,rgb(32 21 14 / 88%))}
+#shortcuts .category-card span,#shortcuts .category-card::after{grid-row:1;z-index:2;padding:10px;color:white;align-self:end}
+#shortcuts .category-card span{grid-column:1;font-weight:700}
+#shortcuts .category-card::after{grid-column:2}
+#offerList{display:grid;gap:12px}
+#offerList .offer-panel{border:1px solid #e7d8b1;border-radius:18px;background:#fff4d7}
+#offerList .offer-panel:has(.photo){grid-template-columns:clamp(78px,12vw,140px) auto minmax(0,1fr) auto}
+.offer-panel .photo{width:100%;height:auto;aspect-ratio:1;background:#fffdf8;border-radius:12px;overflow:hidden;display:grid;place-items:center}
+.offer-panel .photo img{width:100%;height:100%;object-fit:contain}
+#brandList{display:flex;flex-wrap:nowrap;gap:0;max-width:100%;overflow-x:auto;padding:5px;border-block:1px solid #ded4c3;scroll-snap-type:x proximity}
+#brandList .brand-filter{flex:1 0 9rem;scroll-snap-align:start;min-height:68px;border:0;border-radius:0;background:white;color:#483627;font-size:1.14rem;font-weight:700;letter-spacing:.02em}
+#brandList .brand-filter+.brand-filter{border-inline-start:1px solid #e8dfcf}
+.family-story{max-width:52rem;padding-inline-start:clamp(14px,3vw,32px);border-inline-start:4px solid #dcae40;margin-block-end:clamp(24px,4vw,50px)}
+.family-story h2{margin-block:0 .45em}
+.family-story p{margin:0;font-size:clamp(1rem,1.4vw,1.18rem);line-height:1.7}
+.family-story img{max-width:100%;height:auto}
+.customer-reviews figure{border-inline-start:3px solid #cfaa56;background:#fffaf2;padding:1rem 1.25rem;margin:0}
+.customer-reviews blockquote{margin:0;line-height:1.65}
+.customer-reviews figcaption{margin-block-start:.6rem;font-weight:700}
+.store-footer nav,.store-footer address{border-inline-start:1px solid #6f6052;padding-inline-start:clamp(12px,2vw,28px);min-width:0;overflow-wrap:anywhere}
+.store-footer li+li{margin-block-start:.35rem}
+.store-footer h3{font-size:1.1rem;color:#ffdc81}
+:is(.cat-section,#offers,#brandList,.benefits,.store-footer) :is(button,a):focus-visible{outline:3px solid #795419;outline-offset:2px}
+.store-footer a:focus-visible{outline-color:#ffe08a}
+#desktopAccess .access-trigger,#mobileAccess .access-trigger{border-radius:14px;border:1px solid #b4975b;background:#392b20;color:#ffda74}
+.access-panel .access-banner{background:#443123;border-bottom:3px solid #efc15b}
+.access-panel .access-content{background:#fffaf1}
+.access-panel .access-controls button{min-height:44px;height:auto;line-height:1.3}
+.access-panel :focus-visible{outline:3px solid #215d89;outline-offset:-3px}
+#desktopAccess .access-panel{position:fixed;inset:clamp(58px,12vh,110px) auto auto 12px;max-height:calc(100dvh - clamp(58px,12vh,110px) - 12px)}
+#mobileAccess .access-panel{position:fixed;inset:auto 8px calc(64px + env(safe-area-inset-bottom)) auto;width:min(23rem,calc(100% - 16px));max-height:calc(100dvh - 76px - env(safe-area-inset-bottom))}
+@media(max-width:700px){
+  .benefits{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 4px}
+  .benefits a{flex-direction:row;text-align:start;justify-content:flex-start}
+  .benefits .icon{flex:none}
+  #offerList .offer-panel:has(.photo){grid-template-columns:minmax(74px,25%) minmax(0,1fr);gap:6px 14px}
+  .offer-panel .photo{grid-column:1;grid-row:1/4}
+  #offerList .offer-panel:has(.photo)>:not(.photo){grid-column:2}
+  #offerList .offer-panel:has(.photo)>strong{border:0;font-size:1.75rem}
+  .store-footer nav,.store-footer address{border-inline-start:none;border-block-start:1px solid #6f6052;padding:14px 0 0}
+}
+@media(forced-colors:active){#shortcuts .category-card span{color:ButtonText;background:ButtonFace}}

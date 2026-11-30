@@ -1,5 +1,10 @@
 // Storefront interface strings. Product and offer data come from the catalog.
 const storefrontWords = {
+  "צ׳ארלי בוטיק היא חנות משפחתית באשקלון. אנחנו אוהבים בעלי חיים, ואת השיחה שמתחילה כשמישהו נכנס ומספר לנו על הכלב או החתול שלו. צריכים עזרה בבחירת מזון או חטיף? אפשר לדבר איתנו גם לפני שמגיעים לחנות.": ["Charlie Boutique is a family pet shop in Ashkelon. We love animals and the conversations that start when someone walks in and tells us about their dog or cat. If you’re choosing food or treats, you can talk to us before you visit.","Чарли Бутик — семейный зоомагазин в Ашкелоне. Мы любим животных и разговоры, которые начинаются, когда покупатель рассказывает нам о своей собаке или кошке. Если нужна помощь с выбором корма или лакомства, свяжитесь с нами ещё до визита."],
+  "משפחה אחת, חנות באשקלון": ["A family shop in Ashkelon","Семейный магазин в Ашкелоне"],
+  "מוצרים ומותגים איכותיים": ["Quality products and brands","Качественные товары и бренды"],
+  "גלו את המבחר": ["Explore our selection","Посмотреть ассортимент"],
+  "לקוחות מספרים": ["Customer reviews","Отзывы покупателей"],
   "דילוג לקטגוריות": ["Skip to categories", "Перейти к категориям"],
   "משלוח חינם באשקלון בהזמנה מ־250 ₪ לאחר הנחות": ["Free delivery in Ashkelon on orders of ₪250 or more after discounts", "Бесплатная доставка по Ашкелону при заказе от 250 ₪ после скидок"],
   "צ׳ארלי בוטיק": ["Charlie Boutique", "Чарли Бутик"],

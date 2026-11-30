@@ -170,6 +170,9 @@
       show(false);
     }
   });
+  widget.addEventListener('focusout', event => {
+    if (!panel.hidden && event.relatedTarget && !widget.contains(event.relatedTarget)) show(false,false);
+  });
   document.addEventListener('pointerdown', event => {
     if (!panel.hidden && !widget.contains(event.target)) show(false,false);
   });

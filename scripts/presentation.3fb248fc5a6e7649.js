@@ -75,6 +75,8 @@ function renderMerchandising() {
       active='';selected.clear();$('search').value='';
       filters();render();goToShelf('catalog');
     };
+    const product=products.find(p=>p.image_url && p.product_variants.some(v=>eligible(offer,v)));
+    if(product)panel.append(productPhoto(product));
     panel.append(amount,node('h3',offer.name),action);return panel;
   }));
   const brands=[...new Set(products.map(p=>p.brand).filter(Boolean))];
