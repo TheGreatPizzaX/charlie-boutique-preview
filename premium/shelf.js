@@ -7,6 +7,7 @@
   const position = region.querySelector('.shelf-position');
   const languages = document.getElementById('entryLanguage');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const lessMotion=()=>reduced.matches || document.documentElement.classList.contains('access-motion');
   const copy = {
     he:['הבחירות של צ׳ארלי','המוצר הקודם','המוצר הבא','השהיית תנועה','הפעלת תנועה','הוספה לסל','בחירת גודל','קרוסלה'],
     en:['Charlie’s Picks','Previous product','Next product','Pause rotation','Start rotation','Add to cart','Select size','carousel'],
@@ -20,7 +21,7 @@
   const speed=22; // CSS pixels per second, physically right to left in every language.
   const wrap=value=>((value%cycle)+cycle)%cycle;
   function canRun(){
-    return cycle>0 && !paused && !reduced.matches && onscreen && !document.hidden &&
+    return cycle>0 && !paused && !lessMotion() && onscreen && !document.hidden &&
       !hovering && !touching && !region.contains(document.activeElement) &&
       !document.querySelector('#cartOverlay.open') && performance.now()>=manualUntil;
   }
@@ -47,7 +48,7 @@
     rotation.textContent=paused?'▷':'Ⅱ';
     rotation.setAttribute('aria-label',copy[lang][paused?4:3]);
     rotation.title=rotation.getAttribute('aria-label');
-    rotation.hidden=reduced.matches;
+    rotation.hidden=lessMotion();
   }
   const originals=new Map();
   const subtitle={he:'מוצרים שאנחנו אוהבים במיוחד',en:'Products we especially love',ru:'Товары, которые мы особенно любим'};
@@ -148,7 +149,7 @@
     const gap=parseFloat(getComputedStyle(track).columnGap);
     const width=(view.clientWidth-gap*(columns-1))/columns;
     track.style.setProperty('--card-width',width+'px');
-    const looping=items.length>1 && !reduced.matches;
+    const looping=items.length>1;
     region.classList.toggle('shelf-static',!looping);
 
     if(looping)region.setAttribute('aria-roledescription',copy[lang][7]);
@@ -200,7 +201,7 @@
     if(button===rotation){paused=!paused;label();schedule();return;}
     manual();
     const width=cycle?cycle/items.length:track.children[1].offsetLeft-track.children[0].offsetLeft;
-    view.scrollBy({left:width*Number(button.dataset.step),behavior:reduced.matches?'instant':'smooth'});
+    view.scrollBy({left:width*Number(button.dataset.step),behavior:lessMotion()?'instant':'smooth'});
   });
   view.addEventListener('scrollend',()=>{
     if(!cycle || touching || region.contains(document.activeElement) && view.contains(document.activeElement))return;
@@ -219,6 +220,11 @@
   new IntersectionObserver(([entry])=>{onscreen=entry.isIntersecting;schedule()},{threshold:.1}).observe(region);
   new MutationObserver(render).observe(languages,{subtree:true,attributes:true,attributeFilter:['aria-pressed']});
   new MutationObserver(schedule).observe(document.getElementById('cartOverlay'),{attributes:true,attributeFilter:['class']});
+  let siteMotion=document.documentElement.classList.contains('access-motion');
+  new MutationObserver(()=>{
+    const next=document.documentElement.classList.contains('access-motion');
+    if (next!==siteMotion) {siteMotion=next;label();schedule();}
+  }).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
   reduced.addEventListener('change',()=>{label();layout(true)});
   document.addEventListener('visibilitychange',schedule);
 })();

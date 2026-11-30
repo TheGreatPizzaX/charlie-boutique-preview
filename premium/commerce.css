@@ -203,3 +203,13 @@ button.inbox-trigger:hover,#store-inbox header button:hover {background:var(--cr
   #store-inbox[open]::backdrop {opacity:1}
   @starting-style {#store-inbox[open]{opacity:0;transform:translateY(7px)} #store-inbox[open]::backdrop{opacity:0}}
 }
+
+/* Make the drawer focusable in the opening frame; keep the fade on close. */
+#cartOverlay.open {visibility:visible;transition-property:opacity}
+@media (max-width:449px) {
+  .mast-inner {grid-template-columns:auto minmax(0,1fr) auto}
+  .mast .brand {min-width:0;max-width:100%;white-space:normal}
+  .mast .brand span {min-width:0;line-height:1.05}
+  .mast .brand small {white-space:normal;overflow-wrap:anywhere}
+  .mast .tools {min-width:max-content}
+}
