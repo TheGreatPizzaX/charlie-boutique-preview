@@ -1,5 +1,12 @@
 // Storefront interface strings. Product and offer data come from the catalog.
 const storefrontWords = {
+  "חתול שחור־לבן יושב בפתח החנות, בין מדפים ושקים של מזון": ["A black and white cat in the shop doorway between shelves of pet food","Чёрно-белая кошка у входа в магазин между стеллажами с кормом"],
+  "שורות של חטיפים לכלבים על קיר החטיפים בחנות": ["Rows of dog treats on the shop’s treat wall","Ряды лакомств для собак на стенде магазина"],
+  "שקי מזון על מדפי החנות ומעליהם ארגזים לחתולים": ["Pet food bags on the shelves with cat litter boxes above","Мешки с кормом на полках, над ними — кошачьи лотки"],
+  "צעצועי בד וחבלים לצד מיטות ואביזרים לחיות מחמד": ["Plush and rope toys beside pet beds and accessories","Мягкие и верёвочные игрушки рядом с лежанками и аксессуарами"],
+  "הגדלת תמונה": ["Enlarge photo","Увеличить фото"],
+  "החל מ־": ["From ","От "],
+  "סגירת התמונה": ["Close photo","Закрыть фото"],
   "צ׳ארלי בוטיק היא חנות משפחתית באשקלון. אנחנו אוהבים בעלי חיים, ואת השיחה שמתחילה כשמישהו נכנס ומספר לנו על הכלב או החתול שלו. צריכים עזרה בבחירת מזון או חטיף? אפשר לדבר איתנו גם לפני שמגיעים לחנות.": ["Charlie Boutique is a family pet shop in Ashkelon. We love animals and the conversations that start when someone walks in and tells us about their dog or cat. If you’re choosing food or treats, you can talk to us before you visit.","Чарли Бутик — семейный зоомагазин в Ашкелоне. Мы любим животных и разговоры, которые начинаются, когда покупатель рассказывает нам о своей собаке или кошке. Если нужна помощь с выбором корма или лакомства, свяжитесь с нами ещё до визита."],
   "משפחה אחת, חנות באשקלון": ["A family shop in Ashkelon","Семейный магазин в Ашкелоне"],
   "מוצרים ומותגים איכותיים": ["Quality products and brands","Качественные товары и бренды"],
