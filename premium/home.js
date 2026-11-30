@@ -15,6 +15,10 @@
   function localize() {
     const lang = language.querySelector('[aria-pressed="true"]')?.dataset.language || 'he';
     const copy = words[lang] || words.he;
+    for(const img of document.querySelectorAll('[data-shop-alt]')) {
+      img.alt=uiText(img.dataset.shopAlt);
+      img.parentElement.setAttribute('aria-label',uiText('הגדלת תמונה')+' · '+img.alt);
+    }
     for (const region of [find('.hero'),find('.cat-section')]) {
       region.lang = lang;
       region.dir = lang === 'he' ? 'rtl' : 'ltr';
@@ -45,6 +49,27 @@
       label.textContent = lang === 'en' ? entry[1] : lang === 'ru' ? entry[2] : name;
     }
   }
+  const viewer=find('#shop-photo-viewer');
+  const closePhoto=viewer.querySelector('button');
+  let opener;
+  for(const button of document.querySelectorAll('.shop-shot')) {
+    button.addEventListener('click',()=>{
+      opener=button;
+      const full=viewer.querySelector('img'),alt=button.querySelector('img').alt;
+      full.src=button.dataset.full;
+      full.alt=alt;
+      find('#shop-photo-caption').textContent=alt;
+      viewer.showModal();
+      closePhoto.focus({preventScroll:true});
+    });
+  }
+  viewer.addEventListener('keydown',event=>{
+    if(event.key==='Tab'){
+      event.preventDefault();
+      closePhoto.focus({preventScroll:true});
+    }
+  });
+  viewer.addEventListener('close',()=>opener?.focus({preventScroll:true}));
   new MutationObserver(localize).observe(shortcuts,{childList:true});
   new MutationObserver(localize).observe(language,{attributes:true,subtree:true,attributeFilter:['aria-pressed']});
   localize();

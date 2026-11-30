@@ -63,6 +63,8 @@ function shopFilter(search) {
   activeOffer=null;active='';selected.clear();$('search').value=search;
   filters();render();goToShelf('catalog');
 }
+// Add only local, authorized logo assets, keyed by the catalog brand name.
+const brandLogos = new Map();
 function renderMerchandising() {
   const offers=activePromos().filter(r=>products.some(p=>p.product_variants.some(v=>eligible(r,v))));
   $('offers').hidden=$('offersNav').hidden=!offers.length;
@@ -75,12 +77,22 @@ function renderMerchandising() {
       active='';selected.clear();$('search').value='';
       filters();render();goToShelf('catalog');
     };
+    const product=products.find(p=>p.image_url && p.product_variants.some(v=>eligible(offer,v)));
+    if(product)panel.append(productPhoto(product));
     panel.append(amount,node('h3',offer.name),action);return panel;
   }));
   const brands=[...new Set(products.map(p=>p.brand).filter(Boolean))];
   $('brands').hidden=!brands.length;
   $('brandList').replaceChildren(...brands.map(name=>{
-    const button=node('button',name,'brand-filter');button.onclick=()=>shopFilter(name);return button;
+    const button=node('button',name,'brand-filter');
+    const logo=brandLogos.get(name);
+    if(logo){
+      const image=new Image(112,48);
+      image.alt=name;image.loading='lazy';image.decoding='async';
+      image.onerror=()=>button.replaceChildren(name);
+      image.src=logo;button.replaceChildren(image);
+    }
+    button.onclick=()=>shopFilter(name);return button;
   }));
   // Keep the approved editorial selection while it remains available in the catalogue.
   const featured=products.find(p=>p.id==='e3b37c4b-9ee0-4e9a-8315-88ff86cc891c' &&
@@ -90,8 +102,25 @@ document.dispatchEvent(new CustomEvent('store-recommendations',{detail:{products
   if(featured){
     const row=node('article',null,'feature-row'),copy=node('div'),action=node('button',uiText('לפרטי המוצר'),'btn');
     row.append(productPhoto(featured));
-    action.onclick=()=>{shopFilter(featured.name);const details=$('products').querySelector('details');if(details)details.open=true;};
-    copy.append(node('span',featured.brand,'brand-tag'),node('h3',featured.name),action);
+    action.onclick=()=>{
+      shopFilter(featured.name);
+      const card=$('products').querySelector('[data-product-id="'+CSS.escape(String(featured.id))+'"]');
+      if(!card)return;
+      const details=card.querySelector('details');
+      const heading=details?.querySelector('summary') || card.querySelector('h3');
+      if(details)details.open=true;
+      if(heading){
+        if(heading.tagName==='H3')heading.tabIndex=-1;
+        heading.focus({preventScroll:true});
+        heading.scrollIntoView({block:'center',behavior:'instant'});
+      }
+    };
+    copy.append(node('span',featured.brand,'brand-tag'),node('h3',featured.name));
+    const prices=featured.product_variants.filter(v=>v.in_stock && v.price!=null).map(price).filter(Number.isFinite);
+    if(prices.length)copy.append(node('strong',(new Set(prices).size>1?uiText('החל מ־'):'')+money(Math.min(...prices)),'feature-price'));
+    const description=featured.description?.trim().split(/\r?\n/).filter(Boolean).slice(0,2).join(' ');
+    if(description)copy.append(node('p',description,'feature-description'));
+    copy.append(action);
     row.append(copy);$('featured').replaceChildren(row);
   }
 
