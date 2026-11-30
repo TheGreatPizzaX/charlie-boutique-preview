@@ -143,7 +143,12 @@ const cartLabels = {
     "subtotal": "לפני הנחות",
     "total": "סה״כ",
     "deliveryYes": "הסל זכאי למשלוח חינם באשקלון.",
-    "deliveryNo": "איסוף עצמי ללא מינימום. משלוח חינם באשקלון מסכום של 250 ₪ לאחר הנחות.",
+    "method": "שיטת אספקה",
+    "pickup": "איסוף עצמי מהחנות",
+    "delivery": "משלוח חינם באשקלון בלבד",
+    "deliveryNo": "איסוף עצמי בלבד. חסרים {amount} למשלוח חינם באשקלון.",
+    "greeting": "שלום צ׳ארלי בוטיק, אשמח לבצע הזמנה.",
+    "confirm": "אשמח לאישור ההזמנה.",
     "promo": "לא ניתן לבדוק מבצעים כעת. טענו את הקטלוג מחדש לפני הזמנה.",
     "checkout": "המשך להזמנה בוואטסאפ"
   },
@@ -157,7 +162,12 @@ const cartLabels = {
     "subtotal": "До скидок",
     "total": "Итого",
     "deliveryYes": "Бесплатная доставка по Ашкелону доступна.",
-    "deliveryNo": "Самовывоз без минимальной суммы. Бесплатная доставка по Ашкелону — от 250 ₪ после скидок.",
+    "method": "Способ получения",
+    "pickup": "Самовывоз из магазина",
+    "delivery": "Бесплатная доставка только по Ашкелону",
+    "deliveryNo": "Доступен только самовывоз. До бесплатной доставки по Ашкелону не хватает {amount}.",
+    "greeting": "Здравствуйте! Хочу оформить заказ в Чарли Бутик.",
+    "confirm": "Пожалуйста, подтвердите заказ.",
     "promo": "Скидки временно недоступны. Обновите каталог перед оформлением.",
     "checkout": "Заказать через WhatsApp"
   },
@@ -171,11 +181,21 @@ const cartLabels = {
     "subtotal": "Before discounts",
     "total": "Total",
     "deliveryYes": "Your order qualifies for free delivery in Ashkelon.",
-    "deliveryNo": "Pickup has no minimum. Free delivery in Ashkelon starts at ₪250 after discounts.",
+    "method": "Fulfillment method",
+    "pickup": "Store pickup",
+    "delivery": "Free delivery within Ashkelon only",
+    "deliveryNo": "Store pickup only. Add {amount} for free delivery in Ashkelon.",
+    "greeting": "Hello Charlie Boutique, I would like to place an order.",
+    "confirm": "Please confirm my order.",
     "promo": "Offers could not be loaded. Refresh the catalog before placing your order.",
     "checkout": "Order via WhatsApp"
   }
 };
+
+const freeDeliveryMinimum = 25000; // Agorot, after discounts.
+function canDeliver(sum) {
+  return !promoError && sum.total >= freeDeliveryMinimum;
+}
 
 function addCart(p, v, source) {
   if (!v?.in_stock) return;
@@ -236,7 +256,18 @@ function drawCart() {
   $('cartCount').textContent=sum.count;
   $('cartOpen').setAttribute('aria-label',t.cart+' ('+sum.count+')');
   $('deliveryStatus').hidden=!sum.count;
-  $('deliveryStatus').textContent=sum.total>=25000?t.deliveryYes:t.deliveryNo;
+  const method = $('supplyMethod');
+  const eligible = canDeliver(sum);
+  $('supplyField').hidden = !sum.count;
+  $('supplyLabel').textContent = t.method;
+  method.options[0].textContent = t.pickup;
+  method.options[1].textContent = t.delivery;
+  method.options[1].disabled = !eligible;
+  method.disabled = !eligible;
+  if (!eligible) method.value = 'pickup';
+  const remaining = Math.max(0, freeDeliveryMinimum - sum.total);
+  $('deliveryStatus').textContent = promoError ? t.pickup + '. ' + t.promo :
+    eligible ? t.deliveryYes : t.deliveryNo.replace('{amount}', money(remaining / 100));
   window.updateDeliveryMeter?.(sum);
   if (!sum.count) box.append(node('p',t.empty));
   $('cartTotal').replaceChildren(node('div',t.subtotal+': '+money(sum.subtotal/100)),
@@ -250,7 +281,26 @@ new MutationObserver(()=>{
   else for(const el of $('products').children) if(el.dataset.ui) el.textContent=uiText(el.dataset.ui);
 }).observe($('entryLanguage'),{subtree:true,attributes:true,attributeFilter:['aria-pressed']});
 $('cartOpen').onclick=()=>{drawCart();openCart($('cartOpen'));};$('cartClose').onclick=()=>closeCart();$('cartOverlay').onclick=e=>{if(e.target===$('cartOverlay'))closeCart();};document.addEventListener('keydown',e=>{if(e.key==='Escape')closeCart();});
-$('checkout').onclick=()=>entry.checkout(()=>{const t=totals();if(!t.count)return;const lines=['שלום צ׳ארלי בוטיק!','אשמח לבצע הזמנה:',''];for(const {p,v,qty} of cart.values())lines.push(p.name+' | '+v.size+' × '+qty+' — '+money(price(v)*qty));lines.push('','לפני הנחה: '+money(t.subtotal/100),...t.applied.map(r=>r.name+': '+money(r.discount/100)),...(promoError?['לא ניתן לאמת מבצעים — נא לאשר מחיר מול החנות.']:[]),'סה״כ: '+money(t.total/100),'אשמח לאישור ההזמנה.');const orderUrl='https://wa.me/972546375055?text='+encodeURIComponent(lines.join('\n'));window.open(orderUrl,'_blank','noopener,noreferrer');});
+$('checkout').onclick = () => entry.checkout(() => {
+  const sum = totals();
+  if (!sum.count) return;
+  const method = $('supplyMethod').value;
+  if (method !== 'pickup' && (method !== 'delivery' || !canDeliver(sum))) {
+    drawCart();
+    return;
+  }
+  const t = cartLabels[document.documentElement.lang] || cartLabels.he;
+  const lines = [t.greeting, '*' + t.method + ': ' + t[method] + '*', ''];
+  for (const {p,v,qty} of cart.values()) {
+    lines.push(p.name + ' | ' + v.size + ' × ' + qty + ' — ' + money(price(v) * qty));
+  }
+  lines.push('', t.subtotal + ': ' + money(sum.subtotal / 100));
+  for (const rule of sum.applied) lines.push(rule.name + ': ' + money(rule.discount / 100));
+  if (promoError) lines.push(t.promo);
+  lines.push(t.total + ': ' + money(sum.total / 100), t.confirm);
+  window.open('https://wa.me/972546375055?text=' + encodeURIComponent(lines.join('\n')),
+    '_blank', 'noopener,noreferrer');
+});
 drawCart();
 
 

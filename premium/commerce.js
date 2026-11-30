@@ -88,8 +88,8 @@
   document.getElementById('deliveryStatus').after(meter);
   window.updateDeliveryMeter = ({count,total}) => {
     meter.hidden = !count;
-    meter.classList.toggle('eligible',total >= 25000);
-    fill.style.transform = 'scaleX('+Math.min(1,Math.max(0,total/25000))+')';
+    meter.classList.toggle('eligible',canDeliver({total}));
+    fill.style.transform = 'scaleX('+Math.min(1,Math.max(0,total/freeDeliveryMinimum))+')';
   };
   window.updateDeliveryMeter(totals());
   window.cartQuantityChanged = id => {

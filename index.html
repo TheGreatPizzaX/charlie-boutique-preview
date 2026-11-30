@@ -211,7 +211,11 @@
 </div>
 <div id="cartTotal">
 </div>
-<p id="deliveryStatus" hidden></p>
+<label id="supplyField" hidden><span id="supplyLabel"></span>
+<select class="variant" id="supplyMethod" aria-describedby="deliveryStatus">
+<option value="pickup"></option><option value="delivery"></option>
+</select></label>
+<p id="deliveryStatus" role="status" hidden></p>
 <button class="btn" id="checkout">שליחת הזמנה בוואטסאפ</button>
 </section>
 </div>
@@ -264,8 +268,8 @@
 </script>
 <script src="./scripts/pricing.0cbc6b7cdb4488cb.js"></script>
 <script src="./premium/shelf.js"></script>
-<script src="./scripts/presentation.c1e4e34cadcb6512.js"></script>
-<script src="./scripts/store.5ab6bd013daa354c.js">
+<script src="./scripts/presentation.470221aed165de1e.js"></script>
+<script src="./scripts/store.f67beea4fd3ce4ee.js">
 </script>
 <script src="./premium/home.js"></script><script src="./premium/commerce.js"></script>
 </body>
