@@ -102,7 +102,19 @@ document.dispatchEvent(new CustomEvent('store-recommendations',{detail:{products
   if(featured){
     const row=node('article',null,'feature-row'),copy=node('div'),action=node('button',uiText('לפרטי המוצר'),'btn');
     row.append(productPhoto(featured));
-    action.onclick=()=>{shopFilter(featured.name);const details=$('products').querySelector('details');if(details)details.open=true;};
+    action.onclick=()=>{
+      shopFilter(featured.name);
+      const card=$('products').querySelector('[data-product-id="'+CSS.escape(String(featured.id))+'"]');
+      if(!card)return;
+      const details=card.querySelector('details');
+      const heading=details?.querySelector('summary') || card.querySelector('h3');
+      if(details)details.open=true;
+      if(heading){
+        if(heading.tagName==='H3')heading.tabIndex=-1;
+        heading.focus({preventScroll:true});
+        heading.scrollIntoView({block:'center',behavior:'instant'});
+      }
+    };
     copy.append(node('span',featured.brand,'brand-tag'),node('h3',featured.name));
     const prices=featured.product_variants.filter(v=>v.in_stock && v.price!=null).map(price).filter(Number.isFinite);
     if(prices.length)copy.append(node('strong',(new Set(prices).size>1?uiText('החל מ־'):'')+money(Math.min(...prices)),'feature-price'));

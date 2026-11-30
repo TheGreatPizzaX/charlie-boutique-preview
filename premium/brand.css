@@ -77,3 +77,13 @@
 @media(max-width:700px){.family-story{grid-template-columns:1fr;gap:12px;padding-inline-start:12px}.shop-shot.shop-entrance{height:clamp(230px,66vw,330px)}.shop-gallery button{aspect-ratio:1}.shop-shot span{width:24px;height:24px}.store-footer .brand img{width:54px;height:54px}}
 @media(max-width:480px){#spotlight .feature-row{grid-template-columns:minmax(85px,.8fr) minmax(0,1fr);gap:12px}#spotlight .photo{height:165px}}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){html:not(.access-motion) .shop-shot img{transition:transform .22s ease}html:not(.access-motion) .shop-shot:hover img{transform:scale(1.025)}}
+
+.mobile-dock:has(.access-panel:not([hidden])){z-index:39}
+:is(#desktopAccess,#mobileAccess) .access-panel:not([hidden]){
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+}
+:is(#desktopAccess,#mobileAccess) .access-banner,
+:is(#desktopAccess,#mobileAccess) .access-footer{flex:none}
+:is(#desktopAccess,#mobileAccess) .access-content{min-height:0;overflow:auto;overscroll-behavior:contain}

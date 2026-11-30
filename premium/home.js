@@ -50,6 +50,7 @@
     }
   }
   const viewer=find('#shop-photo-viewer');
+  const closePhoto=viewer.querySelector('button');
   let opener;
   for(const button of document.querySelectorAll('.shop-shot')) {
     button.addEventListener('click',()=>{
@@ -59,8 +60,15 @@
       full.alt=alt;
       find('#shop-photo-caption').textContent=alt;
       viewer.showModal();
+      closePhoto.focus({preventScroll:true});
     });
   }
+  viewer.addEventListener('keydown',event=>{
+    if(event.key==='Tab'){
+      event.preventDefault();
+      closePhoto.focus({preventScroll:true});
+    }
+  });
   viewer.addEventListener('close',()=>opener?.focus({preventScroll:true}));
   new MutationObserver(localize).observe(shortcuts,{childList:true});
   new MutationObserver(localize).observe(language,{attributes:true,subtree:true,attributeFilter:['aria-pressed']});
