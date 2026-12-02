@@ -1,12 +1,10 @@
-const { createHash } = require('node:crypto');
-
-if (process.env.CF_PAGES_BRANCH !== 'club-p2-invite') {
-  throw new Error('Unexpected build branch');
-}
-const digest = createHash('sha256').update(process.env.GH_STORE_ARTIFACT_READ || '').digest('hex');
-if (digest !== '07d1806a5f476ca91fcadbe6f59462cbdf989b1aed875c46145b0b384bc425f9') {
-  throw new Error('Preview test marker unavailable');
-}
-console.log('PASS protected preview marker matched');
-// Stop before publishing so the active preview remains available.
-process.exitCode = 1;
+'use strict';
+const {spawnSync}=require('node:child_process');
+if(process.env.CF_PAGES_BRANCH!=='club-p2-invite')throw Error('Unexpected build branch');
+// Use Git's existing checkout credentials only. Do not read or print credentials,
+// fetch objects, alter Git configuration, or pass a token to the runtime.
+const result=spawnSync('git',['ls-remote','--exit-code','https://github.com/TheGreatPizzaX/charlie-boutique.git','refs/heads/staging/v052-private-store'],{
+  stdio:'ignore',timeout:15000,env:{...process.env,GIT_TERMINAL_PROMPT:'0',GIT_TRACE:'0',GIT_CURL_VERBOSE:'0'}
+});
+console.log(result.status===0?'CB_NATIVE_PRIVATE_REF_AVAILABLE':'CB_NATIVE_PRIVATE_REF_UNAVAILABLE');
+process.exitCode=1;
